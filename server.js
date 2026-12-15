@@ -7,32 +7,7 @@ const pageTemplate = readFileSync(
   "utf8",
 );
 
-function donationLink(value = process.env.NOWPAYMENTS_DONATION_URL) {
-  if (!value) {
-    return "<p>Donations are not configured.</p>";
-  }
-
-  const url = new URL(value);
-  if (
-    url.protocol !== "https:" ||
-    !["nowpayments.io", "www.nowpayments.io"].includes(url.hostname) ||
-    url.username ||
-    url.password
-  ) {
-    throw new Error(
-      "NOWPAYMENTS_DONATION_URL must be an HTTPS URL on nowpayments.io",
-    );
-  }
-
-  const href = url.href.replaceAll("&", "&amp;").replaceAll('"', "&quot;");
-  return `<a href="${href}" target="_blank" rel="noreferrer noopener">Donate with NOWPayments</a>`;
-}
-
-function createServer({
-  donationUrl = process.env.NOWPAYMENTS_DONATION_URL,
-} = {}) {
-  const donationMarkup = donationLink(donationUrl);
-
+function createServer() {
   return http.createServer((request, response) => {
     if (request.url === "/health") {
       response.writeHead(200, { "content-type": "text/plain; charset=utf-8" });
@@ -46,12 +21,11 @@ function createServer({
       return;
     }
 
-    const page = pageTemplate.replace("<!-- DONATION_LINK -->", donationMarkup);
     response.writeHead(200, {
       "content-type": "text/html; charset=utf-8",
-      "content-length": Buffer.byteLength(page),
+      "content-length": Buffer.byteLength(pageTemplate),
     });
-    response.end(request.method === "HEAD" ? undefined : page);
+    response.end(request.method === "HEAD" ? undefined : pageTemplate);
   });
 }
 
@@ -62,4 +36,4 @@ if (require.main === module) {
   });
 }
 
-module.exports = { createServer, donationLink };
+module.exports = { createServer };

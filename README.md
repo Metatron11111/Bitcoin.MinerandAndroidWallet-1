@@ -16,9 +16,6 @@ npm start
 ```
 
 The app listens on port 8080 by default. Set `PORT` to use a different port.
-To show a donation link, set `NOWPAYMENTS_DONATION_URL` to an HTTPS donation
-URL on `nowpayments.io` or `www.nowpayments.io`. Do not commit credentials or
-payment URLs containing private values.
 
 ## Deploy to Azure App Service
 

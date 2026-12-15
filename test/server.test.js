@@ -1,8 +1,8 @@
 const assert = require("node:assert/strict");
 const { after, before, test } = require("node:test");
-const { createServer, donationLink } = require("../server");
+const { createServer } = require("../server");
 
-const server = createServer({ donationUrl: null });
+const server = createServer();
 let origin;
 
 before(async () => {
@@ -16,15 +16,14 @@ after(async () => {
   );
 });
 
-test("serves the home page and omits unconfigured donation details", async () => {
+test("serves the landing page", async () => {
   const response = await fetch(origin);
   const body = await response.text();
 
   assert.equal(response.status, 200);
   assert.match(body, /<h1>Hello World<\/h1>/);
   assert.match(body, /Bitcoin Miner and Android Wallet/);
-  assert.match(body, /Donations are not configured/);
-  assert.doesNotMatch(body, /api_key=/i);
+  assert.doesNotMatch(body, /donat(e|ion)/i);
 });
 
 test("serves a health check", async () => {
@@ -38,19 +37,4 @@ test("returns 404 for unknown paths", async () => {
   const response = await fetch(`${origin}/missing`);
 
   assert.equal(response.status, 404);
-});
-
-test("allows only HTTPS NOWPayments donation URLs", () => {
-  assert.match(
-    donationLink("https://nowpayments.io/donation?a=1&b=2"),
-    /a=1&amp;b=2/,
-  );
-  assert.throws(
-    () => donationLink("javascript:alert(1)"),
-    /must be an HTTPS URL on nowpayments\.io/,
-  );
-  assert.throws(
-    () => createServer({ donationUrl: "https://example.com/donation" }),
-    /must be an HTTPS URL on nowpayments\.io/,
-  );
 });
